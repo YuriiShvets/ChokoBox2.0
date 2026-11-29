@@ -9,6 +9,14 @@
 #include "WebServer.h"
 #include "Logger/Logger.h"
 
+volatile int platformMotorPowerPin = D1;
+
+//  Cut off power to the platform motor when at least one sensor changes its state to prevent the platform from breaking
+void IRAM_ATTR cutOffMotorPower()
+{
+  digitalWrite(platformMotorPowerPin, false);
+}
+
 void setup()
 {
   delay(1000);
@@ -23,7 +31,11 @@ void setup()
 
   SettingsHandler settings = SettingsHandler();
 
-  Platform platform = Platform(D1, D0, D2, D5);
+  int sensor1Pin = D2;
+  int sensor2Pin = D5;
+  attachInterrupt(digitalPinToInterrupt(sensor1Pin), cutOffMotorPower, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(sensor2Pin), cutOffMotorPower, CHANGE);
+  Platform platform = Platform(platformMotorPowerPin, D0, sensor1Pin, sensor2Pin);
 
   SerialCommandsHandler serialCommandsHandler = SerialCommandsHandler(&settings, &platform);
 

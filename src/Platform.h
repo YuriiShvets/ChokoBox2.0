@@ -13,6 +13,7 @@ using namespace std;
 
 //	Logger must be initialized externaly.
 
+// Static class
 class Platform //  TODO add platform state.
 {
 
@@ -72,12 +73,13 @@ public:
 
     void open()
     {
-        digitalWrite(powerPin, true);
-        servo.write(servoOpeningPosition);
         long unsigned int startTime = millis();
         while (!limitSwitch1.read() || !limitSwitch2.read())
         {
             ESP.wdtFeed();
+
+            digitalWrite(powerPin, true);
+            servo.write(servoOpeningPosition);
 
             limitSwitch1.update();
             limitSwitch2.update();
@@ -94,12 +96,13 @@ public:
 
     void close()
     {
-        digitalWrite(powerPin, true);
-        servo.write(servoClosingPosition);
         long unsigned int startTime = millis();
         while (limitSwitch1.read() || limitSwitch2.read())
         {
             ESP.wdtFeed();
+
+            digitalWrite(powerPin, true);
+            servo.write(servoClosingPosition);
 
             limitSwitch1.update();
             limitSwitch2.update();
