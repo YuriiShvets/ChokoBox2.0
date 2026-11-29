@@ -3,6 +3,7 @@
 #pragma once
 
 #include "Logger/Logger.h"
+#include "PlatformState.h"
 
 #include <Arduino.h>
 #include <Servo.h>
@@ -13,8 +14,7 @@ using namespace std;
 
 //	Logger must be initialized externaly.
 
-// Static class
-class Platform //  TODO add platform state.
+class Platform
 {
 
 private:
@@ -29,6 +29,48 @@ private:
     Bounce2::Button limitSwitch2;
 
     long unsigned int maxPlatformMovementDuration = 20000; //  in milliseconds.
+
+    PlatformState state;
+
+    String PlatformStateToString(PlatformState platformState)
+    {
+        switch (platformState)
+        {
+        case PlatformState::CLOSED:
+            return "CLOSED";
+        case PlatformState::OPEN:
+            return "OPEN";
+        case PlatformState::MOVING:
+            return "MOVING";
+            ;
+        }
+        return "UNKNOWN";
+    }
+
+    void updateState()
+    {
+        PlatformState previousState = state;
+
+        limitSwitch1.update();
+        limitSwitch2.update();
+        if (!limitSwitch1.read() && !limitSwitch2.read())
+        {
+            state = PlatformState::CLOSED;
+        }
+        else if (limitSwitch1.read() && limitSwitch2.read())
+        {
+            state = PlatformState::OPEN;
+        }
+        else
+        {
+            state = PlatformState::MOVING;
+        }
+
+        if (previousState != state)
+        {
+            LOG(LogLevel::INFO) << "Platform state changed from " << PlatformStateToString(previousState) << " to " << PlatformStateToString(state);
+        }
+    }
 
 public:
     Platform(int powerPin, int servoPin, int sensor1Pin, int sensor2Pin)
@@ -52,7 +94,9 @@ public:
         limitSwitch2.interval(debounceInterval);
         limitSwitch2.update();
 
-        if (limitSwitch1.read() || limitSwitch2.read()) //  If the platform is not closed, then close it.
+        updateState();
+
+        if (state != PlatformState::CLOSED)
         {
             try
             {
@@ -67,22 +111,21 @@ public:
 
     void update()
     {
-        limitSwitch1.update();
-        limitSwitch2.update();
+        updateState();
     }
 
     void open()
     {
         long unsigned int startTime = millis();
-        while (!limitSwitch1.read() || !limitSwitch2.read())
+        updateState();
+        while (state != PlatformState::OPEN)
         {
             ESP.wdtFeed();
 
             digitalWrite(powerPin, true);
             servo.write(servoOpeningPosition);
 
-            limitSwitch1.update();
-            limitSwitch2.update();
+            updateState();
             if (millis() - startTime > maxPlatformMovementDuration)
             {
                 servo.write(servoSTOWPosition);
@@ -97,15 +140,15 @@ public:
     void close()
     {
         long unsigned int startTime = millis();
-        while (limitSwitch1.read() || limitSwitch2.read())
+        updateState();
+        while (state != PlatformState::CLOSED)
         {
             ESP.wdtFeed();
 
             digitalWrite(powerPin, true);
             servo.write(servoClosingPosition);
 
-            limitSwitch1.update();
-            limitSwitch2.update();
+            updateState();
             if (millis() - startTime > maxPlatformMovementDuration)
             {
                 servo.write(servoSTOWPosition);

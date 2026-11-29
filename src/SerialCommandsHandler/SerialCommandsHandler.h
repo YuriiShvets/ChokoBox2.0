@@ -4,7 +4,7 @@
 
 #include "SerialCommand.h"
 #include "SettingsHandler/SettingsHandler.h"
-#include "Platform.h"
+#include "Platform/Platform.h"
 #include "Logger/Logger.h"
 
 #include <stdexcept>
