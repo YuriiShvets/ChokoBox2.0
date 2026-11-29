@@ -55,14 +55,14 @@ private:
             return;
         }
 
-        // Insert newest log at the front (FILO order)
-        entries_.push_front(std::move(current_line_));
+        // Insert newest log at the back
+        entries_.push_back(std::move(current_line_));
         current_line_ = "";
 
         // Remove the oldest entry if max size is exceeded
         if (entries_.size() > max_entries_)
         {
-            entries_.pop_back();
+            entries_.pop_front();
         }
     }
 };
