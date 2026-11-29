@@ -6,7 +6,7 @@
 #include "SettingsHandler/SettingsHandler.h"
 #include "OTAHandler.h"
 #include "Platform.h"
-#include "WebInterface.h"
+#include "WebServer.h"
 #include "Logger/Logger.h"
 
 void setup()
@@ -16,15 +16,10 @@ void setup()
   delay(1000);
   Logger::instance().addOutput(Serial);
 
-  FiloLogBuffer memoryLogs(2);
+  FiloLogBuffer memoryLogs(20);
   Logger::instance().addOutput(memoryLogs);
 
   LOG(LogLevel::INFO) << "Booting";
-  // Serial.println("--- Stored FILO Logs (Newest First) ---"); //  TODO remove this line after testing.
-  // for (const String &entry : memoryLogs.entries())
-  // {
-  //   Serial.println(entry);
-  // }
 
   SettingsHandler settings = SettingsHandler();
 
@@ -34,7 +29,7 @@ void setup()
 
   OTAHandler _OTAHandler = OTAHandler(settings.getWiFiNetworkName(), settings.getWiFiNetworkPassword());
 
-  WebInterface webInterface = WebInterface(&platform);
+  WebServer webServer = WebServer(&platform, &memoryLogs);
 
   // Main loop.
   while (true)
@@ -43,7 +38,7 @@ void setup()
     _OTAHandler.update();
     platform.update();
     serialCommandsHandler.update();
-    webInterface.update();
+    webServer.update();
   }
 }
 
