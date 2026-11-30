@@ -104,13 +104,8 @@ public:
                 else if (command.getName() == "givethechokolate")
                 {
                     LOG(LogLevel::INFO) << "Giving the chokolate...";
-                    LOG(LogLevel::INFO) << "Opening the platform...";
                     platform->open();
-                    LOG(LogLevel::INFO) << "Platform opened.";
-                    LOG(LogLevel::INFO) << "Closing the platform...";
                     platform->close();
-                    LOG(LogLevel::INFO) << "Platform closed.";
-                    LOG(LogLevel::INFO) << "Chokolate was given.";
                 }
                 else if (command.getName() == "restart")
                 {

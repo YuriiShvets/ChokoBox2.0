@@ -9,6 +9,7 @@
 #include <Servo.h>
 #include <Bounce2.h>
 #include <stdexcept>
+#include <queue>
 
 using namespace std;
 
@@ -31,6 +32,8 @@ private:
     long unsigned int maxPlatformMovementDuration = 20000; //  in milliseconds.
 
     PlatformState state;
+    queue<PlatformState> nextStates;
+    long unsigned int movementStartTime = 0;
 
     String PlatformStateToString(PlatformState platformState)
     {
@@ -96,68 +99,71 @@ public:
 
         updateState();
 
-        if (state != PlatformState::CLOSED)
-        {
-            try
-            {
-                close();
-            }
-            catch (runtime_error &e)
-            {
-                LOG(LogLevel::ERROR) << e.what();
-            }
-        }
+        close();
     }
 
     void update()
     {
         updateState();
+        if (!nextStates.empty())
+        {
+            PlatformState nextState = nextStates.front();
+            if (state == nextState)
+            {
+                nextStates.pop();
+                digitalWrite(powerPin, false);
+                servo.write(servoSTOWPosition);
+                movementStartTime = millis();
+            }
+            else if (nextState == PlatformState::CLOSED)
+            {
+                digitalWrite(powerPin, true);
+                servo.write(servoClosingPosition);
+                if (millis() - movementStartTime > maxPlatformMovementDuration)
+                {
+                    servo.write(servoSTOWPosition);
+                    digitalWrite(powerPin, false);
+                    LOG(LogLevel::ERROR) << "Can't close the platform.";
+                    while (!nextStates.empty())
+                    {
+                        nextStates.pop();
+                    }
+                }
+            }
+            else if (nextState == PlatformState::OPEN)
+            {
+                digitalWrite(powerPin, true);
+                servo.write(servoOpeningPosition);
+                if (millis() - movementStartTime > maxPlatformMovementDuration)
+                {
+                    servo.write(servoSTOWPosition);
+                    digitalWrite(powerPin, false);
+                    LOG(LogLevel::ERROR) << "Can't open the platform.";
+                    while (!nextStates.empty())
+                    {
+                        nextStates.pop();
+                    }
+                }
+            }
+        }
     }
 
     void open()
     {
-        long unsigned int startTime = millis();
-        updateState();
-        while (state != PlatformState::OPEN)
+        if (nextStates.empty())
         {
-            ESP.wdtFeed();
-
-            digitalWrite(powerPin, true);
-            servo.write(servoOpeningPosition);
-
-            updateState();
-            if (millis() - startTime > maxPlatformMovementDuration)
-            {
-                servo.write(servoSTOWPosition);
-                digitalWrite(powerPin, false);
-                throw runtime_error("Can't open the platform.");
-            }
+            movementStartTime = millis();
         }
-        servo.write(servoSTOWPosition);
-        digitalWrite(powerPin, false);
+        nextStates.push(PlatformState::OPEN);
     }
 
     void close()
     {
-        long unsigned int startTime = millis();
-        updateState();
-        while (state != PlatformState::CLOSED)
+        if (nextStates.empty())
         {
-            ESP.wdtFeed();
-
-            digitalWrite(powerPin, true);
-            servo.write(servoClosingPosition);
-
-            updateState();
-            if (millis() - startTime > maxPlatformMovementDuration)
-            {
-                servo.write(servoSTOWPosition);
-                digitalWrite(powerPin, false);
-                throw runtime_error("Can't close the platform.");
-            }
+            movementStartTime = millis();
         }
-        servo.write(servoSTOWPosition);
-        digitalWrite(powerPin, false);
+        nextStates.push(PlatformState::CLOSED);
     }
 };
 

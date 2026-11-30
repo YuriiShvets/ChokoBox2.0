@@ -49,21 +49,9 @@ private:
     void handleGiveTheChocolate()
     { // If a POST request is made to URI /give_the-chocolate
 
-        try
-        {
-            LOG(LogLevel::INFO) << "Giving the chokolate...";
-            LOG(LogLevel::INFO) << "Opening the platform...";
-            platform->open();
-            LOG(LogLevel::INFO) << "Platform opened.";
-            LOG(LogLevel::INFO) << "Closing the platform...";
-            platform->close();
-            LOG(LogLevel::INFO) << "Platform closed.";
-            LOG(LogLevel::INFO) << "Platform closed.";
-        }
-        catch (runtime_error &e)
-        {
-            LOG(LogLevel::ERROR) << e.what();
-        }
+        LOG(LogLevel::INFO) << "Giving the chokolate...";
+        platform->open();
+        platform->close();
         server.sendHeader("Location", "/"); // Add a header to respond with a new location for the browser
         server.send(303);                   // Send it back to the browser with an HTTP status 303 (See Other) to redirect
     }
