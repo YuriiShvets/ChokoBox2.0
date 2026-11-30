@@ -1,0 +1,113 @@
+:root {
+    --bg-color: #f4efe6;
+    --card-bg: #ffffff;
+    --primary: #5c3a21;
+    --primary-hover: #422816;
+    --text-main: #2d241e;
+    --text-muted: #7a6b60;
+    --border-color: #e6dfd5;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 1rem;
+}
+
+.container {
+    background: var(--card-bg);
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(92, 58, 33, 0.1);
+    text-align: center;
+}
+
+h1 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--primary);
+}
+
+p.subtitle {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+}
+
+#giveChocolateBtn {
+    width: 100%;
+    padding: 0.9rem 1.5rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: var(--primary);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    box-shadow: 0 4px 12px rgba(92, 58, 33, 0.2);
+}
+
+#giveChocolateBtn:hover {
+    background-color: var(--primary-hover);
+}
+
+#giveChocolateBtn:active {
+    transform: scale(0.98);
+}
+
+#giveChocolateBtn:disabled {
+    background-color: #a39285;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.log-section {
+    margin-top: 2rem;
+    text-align: left;
+}
+
+.log-title {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+}
+
+#logList {
+    list-style: none;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: #faf8f5;
+    scroll-behavior: smooth;
+}
+
+#logList li {
+    padding: 0.7rem 1rem;
+    font-size: 0.9rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+#logList li:last-child {
+    border-bottom: none;
+}

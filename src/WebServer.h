@@ -52,8 +52,7 @@ private:
         LOG(LogLevel::INFO) << "Giving the chokolate...";
         platform->open();
         platform->close();
-        server.sendHeader("Location", "/"); // Add a header to respond with a new location for the browser
-        server.send(303);                   // Send it back to the browser with an HTTP status 303 (See Other) to redirect
+        server.send(200); // Send it back to the browser with an HTTP status 303 (See Other) to redirect
     }
 
     void handleGetLogs()
@@ -115,12 +114,8 @@ public:
                   { this->sendFile("/style.css", "text/css"); });
         // Automatically serve index.html at "/" and all other files in /data
         //  server.serveStatic("/", LittleFS, "/"); //  TODO delete this.
-        server.on("/give_the_chocolate", HTTP_POST, [this]()
-                  { this->handleGiveTheChocolate(); }); // Call the 'handleGiveTheChocolate' function when a POST request is made to URI "/give_the-chocolate"
-        // server.on("/open_the_platform", HTTP_GET, [this]()
-        //           { this->handleOpenThePlatform(); }); // Call the 'handleOpenThePlatform' function when a POST request is made to URI "/open_the_platform" //  TODO delete this.
-        // server.on("/close_the_platform", HTTP_GET, [this]()
-        //           { this->handleCloseThePlatform(); }); // Call the 'handleCloseThePlatform' function when a POST request is made to URI "/close_the_platform"  //  TODO delete this.
+        server.on("/api/give_the_chocolate", HTTP_POST, [this]()
+                  { this->handleGiveTheChocolate(); }); // Call the 'handleGiveTheChocolate' function when a POST request is made to URI "/api/give_the-chocolate"
         server.on("/api/logs", HTTP_GET, [this]()
                   { this->handleGetLogs(); });
         server.onNotFound([this]()
