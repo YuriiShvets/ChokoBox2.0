@@ -9,8 +9,7 @@
 #include "WebServer.h"
 #include "Logger/Logger.h"
 #include "Timekeeper.h"
-
-using namespace std;
+#include "WiFiConnectionHandler.h"
 
 volatile int platformMotorPowerPin = D1;
 
@@ -33,8 +32,7 @@ void setup()
 
   SettingsHandler settings = SettingsHandler();
 
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(settings.getWiFiNetworkName(), settings.getWiFiNetworkPassword());
+  WiFiConnectionHandler wifiConnectionHandler = WiFiConnectionHandler(settings.getWiFiNetworkName(), settings.getWiFiNetworkPassword());
 
   bool isTimeSynchronized = false;
   Timekeeper *timekeeper = new Timekeeper(settings.getNtpServer1(), settings.getNtpServer2(), settings.getNtpServer3(), settings.getPosixTimeZone());
@@ -54,26 +52,12 @@ void setup()
 
   WebServer webServer = WebServer(&platform, &memoryLogs);
 
-  bool isWiFiConnected = false;
-
   // Main loop.
   while (true)
   {
     ESP.wdtFeed();
 
-    // WiFi connection handling.
-    if (WiFi.waitForConnectResult() != WL_CONNECTED)
-    {
-      isWiFiConnected = false;
-      LOG(LogLevel::WARN) << "WiFi connection failed, retrying...";
-      WiFi.begin(settings.getWiFiNetworkName(), settings.getWiFiNetworkPassword());
-    }
-    else if (!isWiFiConnected)
-    {
-      isWiFiConnected = true;
-      LOG(LogLevel::INFO) << "WiFi connected";
-      LOG(LogLevel::INFO) << "IP address: " << WiFi.localIP();
-    }
+    wifiConnectionHandler.update();
 
     //  Real-time clock synchronization handling.
     if (!isTimeSynchronized && timekeeper->isTimeSynchronized())
