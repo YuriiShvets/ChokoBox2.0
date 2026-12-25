@@ -17,7 +17,7 @@
 using namespace std;
 
 //	Logger must be initialized externaly
-//  Wi-Fi must be initialized externaly
+//  Wi-Fi must be handled externaly
 
 class WebServer
 {
@@ -83,12 +83,6 @@ private:
 public:
     WebServer(Platform *platform, FiloLogBuffer *memoryLogs) : server(80), platform(platform), memoryLogs(memoryLogs)
     {
-        if (wifiMulti.run() != WL_CONNECTED)
-        { // Wait for Wi-Fi to connect
-            LOG(LogLevel::WARN) << "Web interface is not available!";
-            return;
-        }
-
         // Initialize LittleFS
         if (!LittleFS.begin())
         {
@@ -112,8 +106,6 @@ public:
                   { this->sendFile("/script.js", "application/javascript"); });
         server.on("/style.css", HTTP_GET, [this]()
                   { this->sendFile("/style.css", "text/css"); });
-        // Automatically serve index.html at "/" and all other files in /data
-        //  server.serveStatic("/", LittleFS, "/"); //  TODO delete this.
         server.on("/api/give_the_chocolate", HTTP_POST, [this]()
                   { this->handleGiveTheChocolate(); }); // Call the 'handleGiveTheChocolate' function when a POST request is made to URI "/api/give_the-chocolate"
         server.on("/api/logs", HTTP_GET, [this]()

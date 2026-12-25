@@ -47,6 +47,7 @@ public:
                 if (command.getName() == "help")
                 {
                     LOG(LogLevel::INFO) << "help - shows list of all commands.";
+                    LOG(LogLevel::INFO) << "getAvailableNetworks - shows a list of available Wi-Fi networks.";
 
                     LOG(LogLevel::INFO) << "setWiFiNetworkName <WiFiNetworkName> - command for setting of Wi-Fi network name.";
                     LOG(LogLevel::INFO) << "\tWi-Fi network name can be any alphanumeric, case-sensitive entry from " << settings->minWiFiNetworkNameLength
@@ -61,9 +62,34 @@ public:
                                         << " to " << settings->maxWiFiNetworkPasswordLength << " characters.";
 
                     LOG(LogLevel::INFO) << "getWiFiNetworkPassword - shows password of the Wi-Fi network.";
-                    LOG(LogLevel::INFO) << "getAvailableNetworks - shows a list of available Wi-Fi networks.";
+                    LOG(LogLevel::INFO) << "setNtpServer1 <NtpServer1> - command for setting of NTP server 1.";
+                    LOG(LogLevel::INFO) << "getNtpServer1 - shows NTP server 1.";
+                    LOG(LogLevel::INFO) << "setNtpServer2 <NtpServer2> - command for setting of NTP server 2.";
+                    LOG(LogLevel::INFO) << "getNtpServer2 - shows NTP server 2.";
+                    LOG(LogLevel::INFO) << "setNtpServer3 <NtpServer3> - command for setting of NTP server 3.";
+                    LOG(LogLevel::INFO) << "getNtpServer3 - shows NTP server 3.";
+                    LOG(LogLevel::INFO) << "setPosixTimeZone <PosixTimeZone> - command for setting of POSIX Time Zone.";
+                    LOG(LogLevel::INFO) << "getPosixTimeZone - shows POSIX Time Zone.";
                     LOG(LogLevel::INFO) << "giveTheChokolate - gives the chokolate";
                     LOG(LogLevel::INFO) << "restart - restarts the controller";
+                }
+                else if (command.getName() == "getavailablenetworks")
+                {
+                    LOG(LogLevel::INFO) << "Scanning for Wi-Fi networks...";
+                    int n = WiFi.scanNetworks();
+
+                    if (n == 0)
+                    {
+                        LOG(LogLevel::WARN) << "No networks found.";
+                    }
+                    else
+                    {
+                        LOG(LogLevel::INFO) << n << " networks found:";
+                        for (int i = 0; i < n; i++)
+                        {
+                            LOG(LogLevel::INFO) << i + 1 << ": " << WiFi.SSID(i) << " (" << WiFi.RSSI(i) << " dBm)" << (WiFi.encryptionType(i) == ENC_TYPE_NONE ? " [Open]" : " [Secured]");
+                        }
+                    }
                 }
                 else if (command.getName() == "setwifinetworkname")
                 {
@@ -83,23 +109,41 @@ public:
                 {
                     LOG(LogLevel::INFO) << "Wi-Fi network password: " << settings->getWiFiNetworkPassword() << ".";
                 }
-                else if (command.getName() == "getavailablenetworks")
+                else if (command.getName() == "setntpserver1")
                 {
-                    LOG(LogLevel::INFO) << "Scanning for Wi-Fi networks...";
-                    int n = WiFi.scanNetworks();
-
-                    if (n == 0)
-                    {
-                        LOG(LogLevel::WARN) << "No networks found.";
-                    }
-                    else
-                    {
-                        LOG(LogLevel::INFO) << n << " networks found:";
-                        for (int i = 0; i < n; i++)
-                        {
-                            LOG(LogLevel::INFO) << i + 1 << ": " << WiFi.SSID(i) << " (" << WiFi.RSSI(i) << " dBm)" << (WiFi.encryptionType(i) == ENC_TYPE_NONE ? " [Open]" : " [Secured]");
-                        }
-                    }
+                    settings->setNtpServer1(command.getArgument());
+                    LOG(LogLevel::INFO) << "New NTP server 1: " << settings->getNtpServer1() << ".";
+                }
+                else if (command.getName() == "getntpserver1")
+                {
+                    LOG(LogLevel::INFO) << "NTP server 1: " << settings->getNtpServer1() << ".";
+                }
+                else if (command.getName() == "setntpserver2")
+                {
+                    settings->setNtpServer2(command.getArgument());
+                    LOG(LogLevel::INFO) << "New NTP server 2: " << settings->getNtpServer2() << ".";
+                }
+                else if (command.getName() == "getntpserver2")
+                {
+                    LOG(LogLevel::INFO) << "NTP server 2: " << settings->getNtpServer2() << ".";
+                }
+                else if (command.getName() == "setntpserver3")
+                {
+                    settings->setNtpServer3(command.getArgument());
+                    LOG(LogLevel::INFO) << "New NTP server 3: " << settings->getNtpServer3() << ".";
+                }
+                else if (command.getName() == "getntpserver3")
+                {
+                    LOG(LogLevel::INFO) << "NTP server 3: " << settings->getNtpServer3() << ".";
+                }
+                else if (command.getName() == "setposixtimezone")
+                {
+                    settings->setPosixTimeZone(command.getArgument());
+                    LOG(LogLevel::INFO) << "New POSIX Time Zone: " << settings->getPosixTimeZone() << ".";
+                }
+                else if (command.getName() == "getposixtimezone")
+                {
+                    LOG(LogLevel::INFO) << "POSIX Time Zone: " << settings->getPosixTimeZone() << ".";
                 }
                 else if (command.getName() == "givethechokolate")
                 {

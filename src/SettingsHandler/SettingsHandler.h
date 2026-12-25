@@ -17,6 +17,10 @@ class SettingsHandler
 private:
     StringSetting *WiFiNettworkName = NULL;
     StringSetting *WiFiNettworkPassword = NULL;
+    StringSetting *ntpServer1 = NULL;
+    StringSetting *ntpServer2 = NULL;
+    StringSetting *ntpServer3 = NULL;
+    StringSetting *PosixTimeZone = NULL;
 
 public:
     SettingsHandler()
@@ -24,15 +28,25 @@ public:
         WiFiNettworkName = new StringSetting(0, maxWiFiNetworkNameLength);
         WiFiNettworkPassword = new StringSetting(WiFiNettworkName->getAddress() + WiFiNettworkName->getMaxSize(), maxWiFiNetworkPasswordLength);
 
-        uint16_t usedMemory = WiFiNettworkName->getMaxSize() + WiFiNettworkPassword->getMaxSize();
+        ntpServer1 = new StringSetting(WiFiNettworkPassword->getAddress() + WiFiNettworkPassword->getMaxSize(), maxNtpServerLength);
+        ntpServer2 = new StringSetting(ntpServer1->getAddress() + ntpServer1->getMaxSize(), maxNtpServerLength);
+        ntpServer3 = new StringSetting(ntpServer2->getAddress() + ntpServer2->getMaxSize(), maxNtpServerLength);
+
+        PosixTimeZone = new StringSetting(ntpServer3->getAddress() + ntpServer3->getMaxSize(), maxPOSIXTimeZoneLength);
+
+        uint16_t usedMemory = WiFiNettworkName->getMaxSize() + WiFiNettworkPassword->getMaxSize() + ntpServer1->getMaxSize() + ntpServer2->getMaxSize() + ntpServer3->getMaxSize() + PosixTimeZone->getMaxSize();
         LOG(LogLevel::INFO) << "used EEPROM memory: " << usedMemory << " bytes.";
         EEPROM.begin(usedMemory);
 
         WiFiNettworkName->updateFromMemory();
         WiFiNettworkPassword->updateFromMemory();
+        ntpServer1->updateFromMemory();
+        ntpServer2->updateFromMemory();
+        ntpServer3->updateFromMemory();
+        PosixTimeZone->updateFromMemory();
     }
 
-    //  -------------------- Wi-Fi network name settings --------------------
+    //  -------------------- Wi-Fi network name setting --------------------
 
     const uint8_t minWiFiNetworkNameLength = 2;
     const uint8_t maxWiFiNetworkNameLength = 32;
@@ -74,7 +88,7 @@ public:
         return WiFiNettworkName->getValue();
     }
 
-    //  -------------------- Wi-Fi network password settings --------------------
+    //  -------------------- Wi-Fi network password setting --------------------
 
     const uint8_t minWiFiNetworkPasswordLength = 8;
     const uint8_t maxWiFiNetworkPasswordLength = 63;
@@ -96,6 +110,74 @@ public:
     String getWiFiNetworkPassword()
     {
         return WiFiNettworkPassword->getValue();
+    }
+
+    //  -------------------- NTP servers settings --------------------
+
+    const uint8_t maxNtpServerLength = 19;
+
+    void setNtpServer1(String newNtpServer1)
+    {
+        if (newNtpServer1.length() > maxNtpServerLength)
+        {
+            throw runtime_error(string("The NTP server address cannot contain more than ") + to_string(maxNtpServerLength) + " characters.");
+        }
+
+        ntpServer1->setValue(newNtpServer1);
+    }
+
+    void setNtpServer2(String newNtpServer2)
+    {
+        if (newNtpServer2.length() > maxNtpServerLength)
+        {
+            throw runtime_error(string("The NTP server address cannot contain more than ") + to_string(maxNtpServerLength) + " characters.");
+        }
+
+        ntpServer2->setValue(newNtpServer2);
+    }
+
+    void setNtpServer3(String newNtpServer3)
+    {
+        if (newNtpServer3.length() > maxNtpServerLength)
+        {
+            throw runtime_error(string("The NTP server address cannot contain more than ") + to_string(maxNtpServerLength) + " characters.");
+        }
+
+        ntpServer3->setValue(newNtpServer3);
+    }
+
+    String getNtpServer1()
+    {
+        return ntpServer1->getValue();
+    }
+
+    String getNtpServer2()
+    {
+        return ntpServer2->getValue();
+    }
+
+    String getNtpServer3()
+    {
+        return ntpServer3->getValue();
+    }
+
+    //  -------------------- POSIX time zone setting --------------------
+
+    const uint8_t maxPOSIXTimeZoneLength = 28;
+
+    void setPosixTimeZone(String newPOSIXTimeZone)
+    {
+        if (newPOSIXTimeZone.length() > maxPOSIXTimeZoneLength)
+        {
+            throw runtime_error(string("The POSIX Time zone cannot contain more than ") + to_string(maxPOSIXTimeZoneLength) + " characters.");
+        }
+
+        PosixTimeZone->setValue(newPOSIXTimeZone);
+    }
+
+    String getPosixTimeZone()
+    {
+        return PosixTimeZone->getValue();
     }
 
     // -------------------------------------------------------------------------

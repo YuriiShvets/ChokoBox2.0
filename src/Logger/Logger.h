@@ -4,6 +4,7 @@
 
 #include "FiloLogBuffer.h"
 #include "LogLevel.h"
+#include "Timekeeper.h"
 
 #include <Arduino.h>
 #include <sstream>
@@ -56,13 +57,9 @@ private:
 class LogStream
 {
 public:
-    LogStream(LogLevel level, const char *file, int line)
+    LogStream(LogLevel level, const char *file, int lin)
     {
-        // Strip directory path from __FILE__ to save RAM/Serial bandwidth
-        const char *filename = strrchr(file, '/');
-        filename = filename ? filename + 1 : file;
-
-        buffer_ << "[" << millis() << "ms] "
+        buffer_ << "[" << timekeeper_->getCurrentTime("%H:%M:%S").c_str() << "] "
                 << "[" << levelToString(level) << "] ";
     }
 
@@ -99,8 +96,25 @@ public:
         return *this;
     }
 
+    // Handle std::endl, std::flush, etc.
+    LogStream &operator<<(std::ostream &(*manip)(std::ostream &))
+    {
+        manip(buffer_);
+        return *this;
+    }
+
+    static void setTimekeeper(Timekeeper *timekeeper)
+    {
+        if (timekeeper_ != nullptr)
+        {
+            delete timekeeper_; // Clean up the old Timekeeper
+        }
+        timekeeper_ = timekeeper;
+    }
+
 private:
     std::ostringstream buffer_;
+    inline static Timekeeper *timekeeper_ = new Timekeeper("pool.ntp.org", "time.nist.gov", "time.google.com", "UTC0");
 
     static const char *levelToString(LogLevel l)
     {
