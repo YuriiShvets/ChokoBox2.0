@@ -38,8 +38,6 @@ void setup()
   Timekeeper *timekeeper = new Timekeeper(settings.getNtpServer1(), settings.getNtpServer2(), settings.getNtpServer3(), settings.getPosixTimeZone());
   LogStream::setTimekeeper(timekeeper);
 
-  LOG(LogLevel::INFO) << "Booting";
-
   int sensor1Pin = D2;
   int sensor2Pin = D5;
   attachInterrupt(digitalPinToInterrupt(sensor1Pin), cutOffMotorPower, CHANGE);
@@ -48,7 +46,7 @@ void setup()
 
   SerialCommandsHandler serialCommandsHandler = SerialCommandsHandler(&settings, &platform);
 
-  OTAHandler _OTAHandler = OTAHandler();
+  OTAHandler otaHandler = OTAHandler();
 
   WebServer webServer = WebServer(&platform, &memoryLogs);
 
@@ -66,7 +64,7 @@ void setup()
       isTimeSynchronized = true;
     }
 
-    _OTAHandler.update();
+    otaHandler.update();
     platform.update();
     serialCommandsHandler.update();
     webServer.update();
